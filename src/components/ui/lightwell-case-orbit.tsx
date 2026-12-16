@@ -230,11 +230,11 @@ const CSS =
   ".kc-round svg{width:calc(var(--kc-s)*15px);height:calc(var(--kc-s)*15px);display:block}" +
   ".kc-close{position:absolute;right:var(--kc-gut);top:calc(var(--kc-s)*22px);z-index:40;opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .4s ease .1s,transform .4s ease .1s}" +
   ".kc-open-on .kc-close{opacity:1;pointer-events:auto;transform:none}" +
-  ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(var(--kc-s)*30px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;transition:opacity .5s ease .15s,filter .5s ease .15s}" +
-  ".kc-open-on .kc-foot{opacity:0;filter:blur(8px);transition:opacity .22s ease,filter .22s ease}" +
-  ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .2s ease,filter .2s ease,transform .2s ease}" +
-  ".kc-meta.kc-swap{opacity:0;filter:blur(10px);transform:translateY(8px);transition-duration:.18s}" +
-  ".kc-meta.kc-in{transition:opacity .45s ease,filter .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}" +
+  ".kc-foot{position:absolute;left:var(--kc-gut);right:var(--kc-gut);bottom:calc(var(--kc-s)*30px);z-index:20;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;transition:opacity .3s ease,transform .3s ease}" +
+  ".kc-open-on .kc-foot{opacity:0;transform:translate3d(0,8px,0);transition:opacity .16s ease,transform .16s ease}" +
+  ".kc-meta{display:flex;flex-direction:column;gap:calc(var(--kc-s)*6px);transition:opacity .18s ease,transform .18s ease}" +
+  ".kc-meta.kc-swap{opacity:0;transform:translate3d(0,8px,0);transition-duration:.14s}" +
+  ".kc-meta.kc-in{transition:opacity .3s ease,transform .3s cubic-bezier(.2,.8,.2,1)}" +
   ".kc-count{font-size:calc(var(--kc-s)*10.5px);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}" +
   ".kc-count span{color:var(--kc-dim);font-weight:500}" +
   ".kc-title{display:flex;align-items:center;gap:calc(var(--kc-s)*12px);font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*92px);line-height:.95;letter-spacing:-.005em;margin:0}" +
@@ -247,10 +247,10 @@ const CSS =
   ".kc-tick{width:2px;height:calc(var(--kc-s)*8px);background:var(--kc-dim);opacity:.55;border-radius:1px;padding:0;border:0;position:relative;cursor:pointer;transform-origin:50% 100%}" +
   ".kc-tick:before{content:'';position:absolute;left:-5px;right:-5px;top:-10px;bottom:-4px}" +
   ".kc-detail{position:absolute;z-index:25;display:flex;flex-direction:column;justify-content:center;pointer-events:none}" +
-  ".kc-detail>*{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity .18s ease,transform .18s ease,filter .18s ease}" +
+  ".kc-detail>*{opacity:0;transform:translate3d(0,12px,0);transition:opacity .14s ease,transform .14s ease}" +
   ".kc-d-on{pointer-events:auto}" +
-  ".kc-d-on>*{opacity:1;transform:none;filter:blur(0);transition:opacity .55s ease,transform .6s cubic-bezier(.2,.8,.2,1),filter .55s ease}" +
-  ".kc-d-on>*:nth-child(1){transition-delay:.3s}.kc-d-on>*:nth-child(2){transition-delay:.36s}.kc-d-on>*:nth-child(3){transition-delay:.42s}.kc-d-on>*:nth-child(4){transition-delay:.48s}.kc-d-on>*:nth-child(5){transition-delay:.54s}.kc-d-on>*:nth-child(6){transition-delay:.6s}.kc-d-on>*:nth-child(7){transition-delay:.66s}" +
+  ".kc-d-on>*{opacity:1;transform:translate3d(0,0,0);transition:opacity .32s ease,transform .36s cubic-bezier(.2,.8,.2,1)}" +
+  ".kc-d-on>*:nth-child(1){transition-delay:.08s}.kc-d-on>*:nth-child(2){transition-delay:.11s}.kc-d-on>*:nth-child(3){transition-delay:.14s}.kc-d-on>*:nth-child(4){transition-delay:.17s}.kc-d-on>*:nth-child(5){transition-delay:.20s}.kc-d-on>*:nth-child(6){transition-delay:.23s}.kc-d-on>*:nth-child(7){transition-delay:.26s}" +
   ".kc-eyebrow{display:flex;align-items:center;gap:calc(var(--kc-s)*8px);font-size:calc(var(--kc-s)*11px);font-weight:700;color:var(--kc-dim)}" +
   ".kc-eyebrow i{width:calc(var(--kc-s)*7px);height:calc(var(--kc-s)*7px);border-radius:50%;display:block}" +
   ".kc-h2{font-family:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;font-weight:400;font-size:calc(var(--kc-s)*58px);line-height:1;margin:calc(var(--kc-s)*8px) 0 0;letter-spacing:-.005em}" +
@@ -390,9 +390,15 @@ export default function LightwellCaseOrbit({
   }
   const openCase = (i: number) => {
     const s = st.current
+    const wasClosed = s.open < 0
     s.open = i
+    if (s.openAmt[i] !== undefined && s.openAmt[i] < 0.06) s.openAmt[i] = 0.06
     goTo(i)
     setOpen(i)
+    if (wasClosed) {
+      setDIdx(i)
+      setDOn(true)
+    }
   }
   const closeCase = () => {
     st.current.open = -1
@@ -580,7 +586,7 @@ export default function LightwellCaseOrbit({
         if (hit) hit.style.pointerEvents = opacity < 0.25 || (s.open >= 0 && s.open !== i) ? "none" : "auto"
         // bend: a cylinder segment in the ring, nearly flat once open
         const bend = BEND_RING + (BEND_OPEN - BEND_RING) * o
-        const key = bend.toFixed(3) + "|" + cw.toFixed(1)
+        const key = bend.toFixed(2) + "|" + cw.toFixed(0)
         if (key !== s.lastBend[i]) {
           s.lastBend[i] = key
           const R = cw / bend
@@ -725,7 +731,7 @@ export default function LightwellCaseOrbit({
               >
                 <div className={"kc-face" + (c.side ? "" : " kc-band")} style={{ left: "calc(var(--kc-cw) * -" + k + " / " + NS + " + var(--kc-ov, 1px))", background: c.frame, color: c.ink }}>
                   <div className="kc-art" style={c.side ? { left: "27%", right: "3.2%", top: "4.8%", bottom: "4.8%" } : { left: "3.2%", right: "3.2%", top: "21.5%", bottom: "4.8%" }}>
-                    {c.image ? <img className="kc-img" src={c.image} alt="" draggable={false} style={{ maxWidth: "none", objectPosition: c.focus || "50% 50%" }} /> : <Art c={c} uid={i + "-" + k} />}
+                    {c.image ? <img className="kc-img" src={c.image} alt="" decoding="async" draggable={false} style={{ maxWidth: "none", objectPosition: c.focus || "50% 50%" }} /> : <Art c={c} uid={i + "-" + k} />}
                   </div>
                   <div className={"kc-head " + (c.side ? "kc-head-side" : "kc-head-over")}>{c.head}</div>
                   <div className="kc-badge"><i />{c.client}</div>
