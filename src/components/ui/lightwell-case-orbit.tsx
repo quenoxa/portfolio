@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import React, { memo, useEffect, useRef, useState } from "react"
 
 /* ------------------------------------------------------------------ data */
 
@@ -182,23 +182,23 @@ function CountUp({ value, run }: { value: string; run: boolean }) {
 /* ------------------------------------------------------------------ css */
 
 const CSS =
-  ".kc-root{position:relative;width:100%;overflow:hidden;isolation:isolate;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--kc-bg);color:var(--kc-fg);transition:background-color .7s ease,color .7s ease;outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y;--kc-gut:clamp(16px,3.2vw,48px)}" +
+  ".kc-root{position:relative;width:100%;overflow:hidden;isolation:isolate;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--kc-bg);color:var(--kc-fg);transition:background-color .45s ease,color .45s ease;outline:none;user-select:none;-webkit-user-select:none;touch-action:none;--kc-gut:clamp(16px,3.2vw,48px)}" +
   ".kc-dark{--kc-bg:#050507;--kc-fg:#f4f2ee;--kc-dim:rgba(244,242,238,.55);--kc-pill:rgba(255,255,255,.09);--kc-pillb:rgba(255,255,255,.16);--kc-btn:#f4f2ee;--kc-btnfg:#0b0b0d;--kc-ray:rgba(255,255,255,.5);--kc-glow:rgba(255,255,255,.95)}" +
   ".kc-light{--kc-bg:#e9e8e5;--kc-fg:#0d0d0f;--kc-dim:rgba(13,13,15,.55);--kc-pill:rgba(255,255,255,.7);--kc-pillb:rgba(0,0,0,.08);--kc-btn:#0d0d0f;--kc-btnfg:#f4f2ee;--kc-ray:rgba(255,255,255,.95);--kc-glow:rgba(255,255,255,1)}" +
   ".kc-stage{position:absolute;inset:0;perspective:1400px;z-index:1}" +
   ".kc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   ".kc-num{font-variant-numeric:tabular-nums}" +
-  ".kc-light-wrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2;will-change:opacity}" +
+  ".kc-light-wrap{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2;will-change:opacity,transform}" +
   ".kc-bloom{position:absolute;width:var(--kc-lw);height:var(--kc-lw);left:calc(var(--kc-lw)/-2);top:calc(var(--kc-lw)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--kc-glow) 0,rgba(255,236,244,.42) 5%,rgba(255,220,236,.12) 18%,rgba(255,255,255,.03) 45%,rgba(255,255,255,0) 100%)}" +
-  ".kc-rays{position:absolute;width:var(--kc-lw);height:var(--kc-lw);left:calc(var(--kc-lw)/-2);top:calc(var(--kc-lw)/-2);border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.6deg,rgba(255,255,255,0) 15deg,var(--kc-ray) 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);opacity:.3}" +
-  ".kc-rays2{transform:rotate(7deg) scale(.72);opacity:.2;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.4deg,rgba(255,255,255,0) 23deg,var(--kc-ray) 23deg)}" +
+  ".kc-rays{position:absolute;width:var(--kc-lw);height:var(--kc-lw);left:calc(var(--kc-lw)/-2);top:calc(var(--kc-lw)/-2);border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.6deg,rgba(255,255,255,0) 15deg,var(--kc-ray) 15deg);-webkit-mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);mask-image:radial-gradient(closest-side,#000 0,rgba(0,0,0,.4) 18%,transparent 62%);opacity:.25;will-change:transform}" +
+  ".kc-rays2{transform:rotate(7deg) scale(.72);opacity:.16;background:repeating-conic-gradient(from 0deg,var(--kc-ray) 0deg,rgba(255,255,255,0) 1.4deg,rgba(255,255,255,0) 23deg,var(--kc-ray) 23deg)}" +
   ".kc-core{position:absolute;width:calc(var(--kc-lw)*.03);height:calc(var(--kc-lw)*.03);left:calc(var(--kc-lw)*-.015);top:calc(var(--kc-lw)*-.015);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--kc-lw)*.02) calc(var(--kc-lw)*.012) rgba(255,250,252,.95),0 0 calc(var(--kc-lw)*.09) calc(var(--kc-lw)*.03) rgba(255,214,232,.35)}" +
-  ".kc-card{position:absolute;left:50%;top:50%;width:var(--kc-cw);height:var(--kc-ch);margin:calc(var(--kc-ch)/-2) 0 0 calc(var(--kc-cw)/-2);font-size:calc(var(--kc-cw)/20);transform-origin:50% 50%;transform-style:preserve-3d;visibility:hidden}" +
+  ".kc-card{position:absolute;left:50%;top:50%;width:var(--kc-cw);height:var(--kc-ch);margin:calc(var(--kc-ch)/-2) 0 0 calc(var(--kc-cw)/-2);font-size:calc(var(--kc-cw)/20);transform-origin:50% 50%;transform-style:preserve-3d;visibility:hidden;will-change:transform}" +
   ".kc-slice{position:absolute;top:0;height:100%;overflow:hidden;opacity:var(--kc-o,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}" +
   ".kc-face{position:absolute;top:0;height:100%;width:var(--kc-cw);border-radius:.75em;overflow:hidden;box-shadow:inset 0 0 0 .08em rgba(255,255,255,.2)}" +
-  ".kc-veil{position:absolute;inset:0;background:var(--kc-bg);opacity:var(--kc-v,0);pointer-events:none;transition:background-color .7s ease}" +
-  ".kc-shade{position:absolute;left:8%;right:8%;top:14%;bottom:-6%;border-radius:2em;background:rgba(0,0,0,.55);filter:blur(1.6em);opacity:0;pointer-events:none}" +
-  ".kc-light .kc-shade{background:rgba(40,30,20,.32)}" +
+  ".kc-veil{position:absolute;inset:0;background:var(--kc-bg);opacity:var(--kc-v,0);pointer-events:none}" +
+  ".kc-shade{position:absolute;left:2%;right:2%;top:8%;bottom:-12%;border-radius:2em;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.22) 45%,rgba(0,0,0,0) 74%);opacity:0;pointer-events:none}" +
+  ".kc-light .kc-shade{background:radial-gradient(ellipse at center,rgba(40,30,20,.34) 0%,rgba(40,30,20,.12) 45%,rgba(40,30,20,0) 74%)}" +
   ".kc-hit{position:absolute;inset:0;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:.75em;color:inherit;font:inherit;text-align:left;transform:translateZ(2px)}" +
   ".kc-hit:focus-visible{outline:.25em solid #fff;outline-offset:.2em}" +
   ".kc-light .kc-hit:focus-visible{outline-color:#0d0d0f}" +
@@ -342,12 +342,16 @@ const spiral = (d: number, n: number) => {
 
 // SIDE widens the spiral horizontally on wide stages.
 const SIDE = 1.08
-// Each card is NS hinged slices laid on a cylinder segment: BEND radians of arc in the ring, nearly flat when open.
-const NS = 6
+// Each card is NS hinged slices laid on a cylinder segment (3 keeps 3D curvature while cutting DOM/GPU layers by 50%).
+const NS = 3
 const BEND_RING = 0.7
 const BEND_OPEN = 0.1
 
 const pad = (n: number) => (n < 10 ? "0" + n : "" + n)
+
+const OrbitStyles = memo(function OrbitStyles() {
+  return <style>{CSS}</style>
+})
 
 export default function LightwellCaseOrbit({
   height = "100svh",
@@ -417,7 +421,7 @@ export default function LightwellCaseOrbit({
     if (open < 0) { setDOn(false); return }
     if (open === dIdx) { setDOn(true); return }
     setDOn(false)
-    const a = setTimeout(() => { setDIdx(open); setDOn(true) }, st.current.reduced ? 0 : 220)
+    const a = setTimeout(() => { setDIdx(open); setDOn(true) }, st.current.reduced ? 0 : 80)
     return () => clearTimeout(a)
   }, [open, dIdx])
 
@@ -494,14 +498,14 @@ export default function LightwellCaseOrbit({
       if (!s.visible) { last = now; return }
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      const intro = s.reduced ? 1 : clamp((now - t0) / 1000 / (1.6 + N * 0.07), 0, 1)
-      s.pos += (s.target - s.pos) * (s.reduced ? 1 : 1 - Math.exp(-dt * 5.5))
+      const intro = s.reduced ? 1 : clamp((now - t0) / 1000 / (1.1 + N * 0.045), 0, 1)
+      s.pos += (s.target - s.pos) * (s.reduced ? 1 : 1 - Math.exp(-dt * 9.5))
       if (Math.abs(s.target - s.pos) < 0.0005) s.pos = s.target
       const act = ((Math.round(s.pos) % N) + N) % N
       if (act !== s.active) { s.active = act; setActive(act) }
-      // the ring dims fast when a case opens (~0.25 s) and comes back as it closes
+      // the ring dims fast when a case opens (~0.16 s) and comes back as it closes
       const dimGoal = s.open >= 0 ? 1 : 0
-      s.dim = dimGoal > s.dim ? Math.min(1, s.dim + (s.reduced ? 1 : dt / 0.25)) : Math.max(0, s.dim - (s.reduced ? 1 : dt / 0.6))
+      s.dim = dimGoal > s.dim ? Math.min(1, s.dim + (s.reduced ? 1 : dt / 0.16)) : Math.max(0, s.dim - (s.reduced ? 1 : dt / 0.35))
       const dimG = s.dim * s.dim * (3 - 2 * s.dim)
       const openG = dimG
       const { cw, ch, w, h } = { cw: lay.cw, ch: lay.ch, w: s.w, h: s.h }
@@ -511,15 +515,15 @@ export default function LightwellCaseOrbit({
       for (let i = 0; i < N; i++) {
         const el = cardRefs.current[i]
         if (!el) continue
-        // openAmt runs linearly over ~0.75 s; the flight uses its later part, after the ring has dimmed
+        // openAmt runs smoothly over ~0.38 s with immediate response on click
         const goal = s.open === i ? 1 : 0
-        const stepO = s.reduced ? 1 : dt / 0.75
+        const stepO = s.reduced ? 1 : dt / 0.38
         const switching = s.open >= 0 && s.open !== i
         if (goal > s.openAmt[i]) { if (!busy || s.openAmt[i] > 0) s.openAmt[i] = Math.min(goal, s.openAmt[i] + stepO) }
-        else s.openAmt[i] = Math.max(goal, s.openAmt[i] - stepO * (switching ? 2.6 : 1.15))
-        const o = ease(clamp((s.openAmt[i] - (goal ? 0.18 : 0)) / (goal ? 0.82 : 0.9), 0, 1))
+        else s.openAmt[i] = Math.max(goal, s.openAmt[i] - stepO * (switching ? 2.8 : 1.25))
+        const o = ease(clamp((s.openAmt[i] - (goal ? 0.04 : 0)) / (goal ? 0.96 : 0.92), 0, 1))
 
-        const local = s.reduced ? 1 : easeOut(clamp(((now - t0) / 1000 - i * 0.07) / 1.1, 0, 1))
+        const local = s.reduced ? 1 : easeOut(clamp(((now - t0) / 1000 - i * 0.045) / 0.75, 0, 1))
         // A ring tilted towards the viewer on its upper-left side, seen in perspective:
         // near cards are big and far from the light, far cards small and drawn in.
         const p = spiral(spiralD(i, s.pos, N), N)
@@ -552,12 +556,15 @@ export default function LightwellCaseOrbit({
           opacity = opacity + (1 - opacity) * solid
           z = 70
         }
-        el.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) rotateY(" + rY.toFixed(2) + "deg) rotateX(" + rX.toFixed(2) + "deg) rotateZ(" + rZ.toFixed(2) + "deg) scale(" + scale.toFixed(4) + ")"
-        el.style.zIndex = "" + z
-        el.style.visibility = opacity < 0.005 ? "hidden" : "visible"
-        // slices overlap by about 1.5 screen pixels whatever the card's scale, so their edges never open a seam
-        const ov = Math.min(12, Math.ceil(1.5 / Math.max(0.05, scale)))
-        if (ov !== s.lastOv[i]) { s.lastOv[i] = ov; el.style.setProperty("--kc-ov", ov + "px") }
+        const isHidden = opacity < 0.005
+        el.style.visibility = isHidden ? "hidden" : "visible"
+        if (!isHidden) {
+          el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotateY(" + rY.toFixed(1) + "deg) rotateX(" + rX.toFixed(1) + "deg) rotateZ(" + rZ.toFixed(1) + "deg) scale(" + scale.toFixed(3) + ")"
+          el.style.zIndex = "" + z
+          // slices overlap by about 1.5 screen pixels whatever the card's scale, so their edges never open a seam
+          const ov = Math.min(12, Math.ceil(1.5 / Math.max(0.05, scale)))
+          if (ov !== s.lastOv[i]) { s.lastOv[i] = ov; el.style.setProperty("--kc-ov", ov + "px") }
+        }
         const op = opacity.toFixed(3)
         if (op !== s.lastOp[i]) {
           s.lastOp[i] = op
@@ -618,30 +625,39 @@ export default function LightwellCaseOrbit({
     // settle on a whole card, committing in the direction of travel once it has moved a little
     const scheduleSnap = (dir: number) => {
       window.clearTimeout(s.snap)
-      s.snap = window.setTimeout(() => { s.target = snapTo(s.target, dir) }, 120)
+      s.snap = window.setTimeout(() => { s.target = snapTo(s.target, dir) }, 75)
     }
     root.addEventListener("wheel", onWheel, { passive: false })
 
     let dragX = 0
+    let dragY = 0
     let dragging = false
     let moved = 0
     const onDown = (e: PointerEvent) => {
       if (s.open >= 0) return
       if ((e.target as HTMLElement).closest(".kc-top,.kc-ticks")) return
-      dragging = true; dragX = e.clientX; moved = 0
+      dragging = true; dragX = e.clientX; dragY = e.clientY; moved = 0; s.drag = 0
     }
     const onMove = (e: PointerEvent) => {
       if (!dragging) return
       const dx = e.clientX - dragX
+      const dy = e.clientY - dragY
       dragX = e.clientX
-      moved += Math.abs(dx)
-      if (moved > 6 && dx !== 0) { s.target -= dx * 0.006; scheduleSnap(dx < 0 ? 1 : -1) }
+      dragY = e.clientY
+      // Support both vertical touch/scroll drag (dy) and horizontal drag (dx)
+      const primary = Math.abs(dy) >= Math.abs(dx) ? -dy : -dx
+      moved += Math.hypot(dx, dy)
+      if (moved > 6 && primary !== 0) {
+        s.target += primary * 0.0065
+        scheduleSnap(primary > 0 ? 1 : -1)
+      }
       s.drag = moved
     }
     const onUp = () => { dragging = false; window.setTimeout(() => { s.drag = 0 }, 0) }
     root.addEventListener("pointerdown", onDown)
     window.addEventListener("pointermove", onMove)
     window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", onUp)
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && s.open >= 0) { s.open = -1; setOpen(-1) }
@@ -660,6 +676,7 @@ export default function LightwellCaseOrbit({
       root.removeEventListener("pointerdown", onDown)
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onUp)
       root.removeEventListener("keydown", onKey)
       root.removeEventListener("scroll", onScroll)
     }
@@ -683,7 +700,7 @@ export default function LightwellCaseOrbit({
       aria-roledescription="carousel"
       aria-label="Selected work"
     >
-      <style>{CSS}</style>
+      <OrbitStyles />
 
       <div className="kc-stage">
         <div className="kc-light-wrap" ref={lightRef} aria-hidden="true">
@@ -723,7 +740,7 @@ export default function LightwellCaseOrbit({
               ref={(el) => { hitRefs.current[i] = el }}
               aria-label={c.client + ", " + c.head + ": open case study"}
               onPointerMove={chipMove}
-              onClick={() => { if (st.current.drag < 6) openCase(i) }}
+              onClick={() => { if (st.current.drag < 10) openCase(i) }}
             >
               <span className="kc-chip"><i style={{ background: c.frame }} />{c.client}<b>View</b></span>
             </button>
