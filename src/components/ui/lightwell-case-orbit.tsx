@@ -218,6 +218,9 @@ const CSS =
   ".kc-open-on .kc-hit:hover .kc-chip{opacity:0}" +
   ".kc-top{position:absolute;left:var(--kc-gut);right:var(--kc-gut);top:calc(var(--kc-s)*22px);height:calc(var(--kc-s)*44px);display:flex;align-items:flex-start;justify-content:space-between;z-index:30;pointer-events:none}" +
   ".kc-brand{display:flex;align-items:center;gap:calc(var(--kc-s)*10px);pointer-events:auto;text-decoration:none;color:inherit}" +
+  ".kc-brand-icon{position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0}" +
+  ".kc-santa-hat{position:absolute;top:calc(var(--kc-s)*-11px);left:calc(var(--kc-s)*-5px);width:calc(var(--kc-s)*32px);height:calc(var(--kc-s)*24px);transform:rotate(-16deg);transform-origin:50% 80%;transition:transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}" +
+  ".kc-brand:hover .kc-santa-hat{transform:rotate(-26deg) translateY(calc(var(--kc-s)*-2px))}" +
   ".kc-brand-text{display:flex;flex-direction:column;gap:calc(var(--kc-s)*2px)}" +
   ".kc-brand-word{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:800;font-size:calc(var(--kc-s)*19px);line-height:1;letter-spacing:.14em}" +
   ".kc-brand-sub{font-size:calc(var(--kc-s)*9.5px);color:var(--kc-dim);letter-spacing:.22em;line-height:1.2;text-transform:uppercase}" +
@@ -756,22 +759,31 @@ export default function LightwellCaseOrbit({
 
       <div className="kc-top">
         <a className="kc-brand" href={"mailto:" + email} aria-label={studio + " Global Technologies"}>
-          <svg
-            viewBox="0 0 100 100"
-            aria-hidden="true"
-            style={{ width: "calc(var(--kc-s)*34px)", height: "calc(var(--kc-s)*34px)", flexShrink: 0 }}
-          >
-            {/* Outer Q ring with bottom-right gap */}
-            <path
-              d="M 79.5 64.5 A 34 34 0 1 0 64.5 79.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="16"
-              strokeLinecap="butt"
-            />
-            {/* Signature neon-green diagonal Q tail */}
-            <polygon points="44,50 61,50 88,82 71,82" fill="#45E800" />
-          </svg>
+          <span className="kc-brand-icon">
+            <svg
+              viewBox="0 0 100 100"
+              aria-hidden="true"
+              style={{ width: "calc(var(--kc-s)*34px)", height: "calc(var(--kc-s)*34px)", flexShrink: 0 }}
+            >
+              {/* Outer Q ring with bottom-right gap */}
+              <path
+                d="M 79.5 64.5 A 34 34 0 1 0 64.5 79.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="16"
+                strokeLinecap="butt"
+              />
+              {/* Signature neon-green diagonal Q tail */}
+              <polygon points="44,50 61,50 88,82 71,82" fill="#45E800" />
+            </svg>
+            {/* Festive Santa Hat perched on the Q logo */}
+            <svg viewBox="0 0 64 48" className="kc-santa-hat" aria-hidden="true">
+              <path d="M12 34 C14 14 28 6 48 12 C42 18 40 24 44 34 Z" fill="#dc2626" />
+              <path d="M46 11 C52 13 56 20 53 26 C49 24 45 20 44 15 Z" fill="#b91c1c" />
+              <circle cx="54" cy="26" r="5.5" fill="#f8fafc" />
+              <rect x="8" y="31" width="40" height="9" rx="4.5" fill="#f8fafc" />
+            </svg>
+          </span>
           <div className="kc-brand-text">
             <span className="kc-brand-word">
               QUENO<span style={{ color: "#45E800" }}>X</span>Λ
